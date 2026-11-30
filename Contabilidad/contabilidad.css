@@ -751,6 +751,17 @@
     min-width: 170px;
     max-width: 220px;
 }
+.filtro-busqueda-fila{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.filtro-busqueda-input{
+    min-width: 220px;
+    max-width: 320px;
+    flex: 1 1 220px;
+}
 
 /* ---------- Calendario de movimientos ---------- */
 .vista-calendario-mov{
@@ -975,6 +986,12 @@
     flex-direction: column;
     gap: 2px;
     min-width: 0;
+}
+.categorias-detalle-item-derecha{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
 }
 .categorias-detalle-item-concepto{
     color: aliceblue;
