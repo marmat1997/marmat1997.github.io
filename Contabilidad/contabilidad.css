@@ -327,6 +327,12 @@
     font-size: 22px;
     line-height: 1;
 }
+.icono-img{
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.15em;
+    object-fit: contain;
+}
 .cat-nombre{
     color: aliceblue;
     font-size: 11px;
