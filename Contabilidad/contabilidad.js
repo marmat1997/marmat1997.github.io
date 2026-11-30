@@ -264,6 +264,7 @@ const GASTO_CATEGORIAS = [
   { id: "Préstamo", icono: "🔄", color: "#7f8c8d" },
   { id: "Tecnología", icono: "💻", color: "#2ecc71" },
   { id: "Discos", icono: "🎵", color: "#8e44ad" },
+  { id: "Pokémon", icono: "🎴", color: "#ffcb05" },
   { id: "Otros", icono: "❓", color: "#95a5a6" },
 ];
 
@@ -1286,6 +1287,7 @@ let unsubscribeMovs = null;
 let editandoMovId = null;
 let tipoFiltroTabla = "todos";
 let periodoFiltroTabla = "todo";
+let busquedaMovimientos = "";
 
 // fecha de hoy por defecto
 movFecha.value = fechaLocalISO();
@@ -1346,6 +1348,18 @@ function crearInputFiltroFecha(tipo) {
   });
 }
 
+function coincideBusqueda(mov) {
+  const termino = busquedaMovimientos.trim().toLowerCase();
+  if (!termino) return true;
+  const concepto = (mov.concepto || "").toLowerCase();
+  if (concepto.includes(termino)) return true;
+  const montoCrudo = String(mov.monto ?? "");
+  if (montoCrudo.includes(termino)) return true;
+  const montoFormateado = formatoQ(mov.monto).toLowerCase().replace(/,/g, "");
+  if (montoFormateado.includes(termino)) return true;
+  return false;
+}
+
 function obtenerMovimientosPorTipoYCategoria() {
   let lista = movimientosCache;
   if (tipoFiltroTabla !== "todos") {
@@ -1353,6 +1367,9 @@ function obtenerMovimientosPorTipoYCategoria() {
   }
   if (categoriaFiltroTabla) {
     lista = lista.filter((m) => m.categoria === categoriaFiltroTabla);
+  }
+  if (busquedaMovimientos) {
+    lista = lista.filter((m) => coincideBusqueda(m));
   }
   return lista;
 }
@@ -1443,6 +1460,22 @@ if (selectFiltroCategoria) {
 }
 
 poblarFiltroCategoria();
+
+// ============================================================
+// Buscador de movimientos por concepto o monto. Aplica junto con
+// los filtros de tipo/periodo/categoría de arriba, tanto en Lista
+// como en Calendario y en la pestaña Categorías.
+// ============================================================
+
+const inputBusquedaMov = document.getElementById("filtro-busqueda-input");
+if (inputBusquedaMov) {
+  inputBusquedaMov.addEventListener("input", () => {
+    busquedaMovimientos = inputBusquedaMov.value;
+    renderTabla();
+    renderCalendario();
+    renderCategorias();
+  });
+}
 
 // ============================================================
 // Vista Lista / Calendario de la tabla de movimientos. El
@@ -1626,6 +1659,9 @@ function obtenerMovimientosPorTipoYPeriodo() {
       lista = lista.filter((m) => m.fecha >= rango.inicio && m.fecha <= rango.fin);
     }
   }
+  if (busquedaMovimientos) {
+    lista = lista.filter((m) => coincideBusqueda(m));
+  }
   return lista;
 }
 
@@ -1770,9 +1806,35 @@ function renderCategoriaDetalle() {
         <span class="categorias-detalle-item-concepto">${escaparHtml(mov.concepto)}</span>
         <span class="categorias-detalle-item-meta">${mov.fecha} &middot; ${cuenta}</span>
       </div>
-      <span class="categorias-detalle-item-monto ${claseMonto}">${signo}${formatoQ(mov.monto)}</span>
+      <div class="categorias-detalle-item-derecha">
+        <span class="categorias-detalle-item-monto ${claseMonto}">${signo}${formatoQ(mov.monto)}</span>
+        <div class="tabla-acciones">
+          <button class="btn-editar-mov" data-id="${mov.id}" title="Editar">&#9998;</button>
+          <button class="btn-eliminar" data-id="${mov.id}" title="Eliminar">&times;</button>
+        </div>
+      </div>
     `;
     contenedorLista.appendChild(fila);
+  });
+
+  contenedorLista.querySelectorAll(".btn-editar-mov").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.id;
+      const mov = movimientosCache.find((m) => m.id === id);
+      if (mov) iniciarEdicionMovimiento(mov);
+    });
+  });
+
+  contenedorLista.querySelectorAll(".btn-eliminar").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.id;
+      btn.disabled = true;
+      deleteDoc(doc(db, COLECCION_MOVS, id)).catch((err) => {
+        console.error("Error eliminando movimiento:", err);
+        alert("No se pudo eliminar el movimiento. Revisa tu conexión e intenta de nuevo.");
+        btn.disabled = false;
+      });
+    });
   });
 }
 
