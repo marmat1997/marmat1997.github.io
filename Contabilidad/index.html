@@ -217,6 +217,7 @@
                 <div class="tabs-vista-mov">
                     <button type="button" class="tab-vista-mov activo" data-vista-mov="lista">&#128203; Lista</button>
                     <button type="button" class="tab-vista-mov" data-vista-mov="calendario">&#128197; Calendario</button>
+                    <button type="button" class="tab-vista-mov" data-vista-mov="categorias">&#128202; Categor&iacute;as</button>
                 </div>
                 <button id="btn-exportar-excel" class="btn-exportar">&#128202; Exportar / Resumen</button>
             </div>
@@ -272,6 +273,27 @@
                 </div>
                 <div id="calendario-grid" class="calendario-grid"></div>
                 <div id="calendario-resumen-mes" class="calendario-resumen-mes"></div>
+            </div>
+            <div id="vista-categorias-mov" class="vista-categorias-mov" hidden>
+                <div id="categorias-general" class="categorias-general">
+                    <div id="categorias-dona-caja" class="categorias-grafica-caja">
+                        <canvas id="chart-mov-categorias-dona"></canvas>
+                    </div>
+                    <div id="categorias-barras-caja" class="categorias-grafica-caja">
+                        <canvas id="chart-mov-categorias-barras"></canvas>
+                    </div>
+                    <p id="categorias-vacio" class="tabla-vacio" hidden>No hay movimientos para este filtro.</p>
+                </div>
+                <div id="categorias-detalle" class="categorias-detalle" hidden>
+                    <div class="categorias-detalle-header">
+                        <button type="button" id="btn-categorias-volver" class="btn-calendario-nav" aria-label="Volver al resumen">&larr;</button>
+                        <span id="categorias-detalle-icono" class="categorias-detalle-icono"></span>
+                        <h3 id="categorias-detalle-nombre" class="categorias-detalle-nombre">&nbsp;</h3>
+                        <span id="categorias-detalle-total" class="categorias-detalle-total"></span>
+                    </div>
+                    <div id="categorias-detalle-lista" class="categorias-detalle-lista"></div>
+                    <p id="categorias-detalle-vacio" class="tabla-vacio" hidden>No hay movimientos en esta categor&iacute;a.</p>
+                </div>
             </div>
         </section>
         </div>
