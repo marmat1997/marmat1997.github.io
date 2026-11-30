@@ -264,7 +264,7 @@ const GASTO_CATEGORIAS = [
   { id: "Préstamo", icono: "🔄", color: "#7f8c8d" },
   { id: "Tecnología", icono: "💻", color: "#2ecc71" },
   { id: "Discos", icono: "🎵", color: "#8e44ad" },
-  { id: "Pokémon", icono: "🎴", color: "#ffcb05" },
+  { id: "Pokémon", icono: "🎴", iconoImg: "data:image/webp;base64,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", color: "#ffcb05" },
   { id: "Otros", icono: "❓", color: "#95a5a6" },
 ];
 
@@ -353,7 +353,7 @@ function renderGridCategorias() {
     btn.className = "cat-boton" + (cat.id === categoriaSeleccionada ? " activo" : "");
     btn.style.setProperty("--cat-color", cat.color);
     btn.dataset.categoria = cat.id;
-    btn.innerHTML = `<span class="cat-icono">${cat.icono}</span><span class="cat-nombre">${escaparHtml(cat.id)}</span>`;
+    btn.innerHTML = `<span class="cat-icono">${iconoHtml(cat)}</span><span class="cat-nombre">${escaparHtml(cat.id)}</span>`;
     btn.addEventListener("click", () => {
       categoriaSeleccionada = cat.id;
       renderGridCategorias();
@@ -1773,13 +1773,13 @@ function renderCategoriaDetalle() {
   const catInfo =
     obtenerCategorias("gasto").find((c) => c.id === nombre) ||
     obtenerCategorias("ingreso").find((c) => c.id === nombre);
-  const icono = catInfo ? catInfo.icono : "";
+  const icono = iconoHtml(catInfo);
   const total = ordenados.reduce((acc, m) => acc + calcularNetoMovimiento(m), 0);
 
   const elIcono = document.getElementById("categorias-detalle-icono");
   const elNombre = document.getElementById("categorias-detalle-nombre");
   const elTotal = document.getElementById("categorias-detalle-total");
-  if (elIcono) elIcono.textContent = icono;
+  if (elIcono) elIcono.innerHTML = icono;
   if (elNombre) elNombre.textContent = nombre;
   if (elTotal) {
     const claseTotal = total > 0 ? "positivo" : total < 0 ? "negativo" : "neutro";
@@ -1898,12 +1898,12 @@ function abrirPopupDia(fechaIso, movsDia) {
       let montoTexto;
       let claseMonto = "";
       if (mov.tipo === "transferencia") {
-        categoriaTexto = `${nombreCuenta(mov.cuentaOrigenId)} → ${nombreCuenta(mov.cuentaDestinoId)}`;
+        categoriaTexto = escaparHtml(`${nombreCuenta(mov.cuentaOrigenId)} → ${nombreCuenta(mov.cuentaDestinoId)}`);
         montoTexto = formatoQ(mov.monto);
       } else {
         colorBorde = colorParaCategoria(mov.tipo === "ingreso" ? "ingreso" : "gasto", mov.categoria || etiquetaTipo(mov.tipo));
         const icono = mov.tipo === "prestamo" ? "🔄" : colorIconoParaTabla(mov);
-        categoriaTexto = `${icono} ${mov.categoria || etiquetaTipo(mov.tipo)}`;
+        categoriaTexto = `${icono} ${escaparHtml(mov.categoria || etiquetaTipo(mov.tipo))}`;
         montoTexto = `${(mov.tipo === "gasto" || mov.tipo === "prestamo") ? "-" : "+"}${formatoQ(mov.monto)}`;
         claseMonto = (mov.tipo === "gasto" || mov.tipo === "prestamo") ? "negativo" : "positivo";
       }
@@ -1911,7 +1911,7 @@ function abrirPopupDia(fechaIso, movsDia) {
       item.innerHTML = `
         <div class="dia-mov-info">
           <span class="dia-mov-concepto">${escaparHtml(mov.concepto)}</span>
-          <span class="dia-mov-categoria">${escaparHtml(categoriaTexto)}</span>
+          <span class="dia-mov-categoria">${categoriaTexto}</span>
         </div>
         <span class="dia-mov-monto ${claseMonto}">${montoTexto}</span>
       `;
@@ -2033,13 +2033,18 @@ function renderTabla() {
 function colorIconoParaTabla(mov) {
   const tipo = mov.tipo === "ingreso" ? "ingreso" : "gasto";
   const cat = obtenerCategorias(tipo).find((c) => c.id === mov.categoria);
-  return cat ? cat.icono : "";
+  return cat ? iconoHtml(cat) : "";
 }
 
 function escaparHtml(str) {
   const div = document.createElement("div");
   div.textContent = str;
   return div.innerHTML;
+}
+
+function iconoHtml(cat) {
+  if (cat && cat.iconoImg) return `<img src="${cat.iconoImg}" class="icono-img" alt="">`;
+  return (cat && cat.icono) || "";
 }
 
 function renderTotales() {
