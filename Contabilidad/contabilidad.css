@@ -912,6 +912,92 @@
 .calendario-resumen-monto.positivo{ color: #7ED957; }
 .calendario-resumen-monto.negativo{ color: #ff9d6e; }
 
+/* ---------- Vista "Categorías" de Movimientos ---------- */
+.vista-categorias-mov{
+    background: rgba(255,255,255,0.04);
+    border-radius: 12px;
+    padding: 16px;
+}
+.categorias-general{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.categorias-grafica-caja{
+    position: relative;
+    height: 260px;
+    flex: 1 1 320px;
+    min-width: 260px;
+}
+.categorias-detalle-header{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+.categorias-detalle-icono{
+    font-size: 20px;
+}
+.categorias-detalle-nombre{
+    color: aliceblue;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+    flex: 1;
+}
+.categorias-detalle-total{
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.categorias-detalle-total.positivo{ color: #7ED957; }
+.categorias-detalle-total.negativo{ color: #ff9d6e; }
+.categorias-detalle-total.neutro{ color: var(--colorTextos); }
+.categorias-detalle-lista{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 420px;
+    overflow-y: auto;
+}
+.categorias-detalle-item{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid #464d7e;
+}
+.categorias-detalle-item-info{
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+.categorias-detalle-item-concepto{
+    color: aliceblue;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.categorias-detalle-item-meta{
+    color: var(--colorTextos);
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.categorias-detalle-item-monto{
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+}
+.categorias-detalle-item-monto.positivo{ color: #7ED957; }
+.categorias-detalle-item-monto.negativo{ color: #ff9d6e; }
+
 /* ---------- Popup de movimientos de un día ---------- */
 .panel-dia-caja{
     max-width: 420px;
@@ -993,6 +1079,10 @@
     }
     .contabilidad-header h1{
         font-size: 20px;
+    }
+    .categorias-grafica-caja{
+        flex: 1 1 100%;
+        height: 220px;
     }
     .tabla-movimientos{
         display: block;
