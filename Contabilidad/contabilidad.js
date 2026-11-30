@@ -1340,7 +1340,10 @@ function crearInputFiltroFecha(tipo) {
   } else {
     input.value = String(hoy.getFullYear());
   }
-  input.addEventListener("change", renderTabla);
+  input.addEventListener("change", () => {
+    renderTabla();
+    renderCategorias();
+  });
 }
 
 function obtenerMovimientosPorTipoYCategoria() {
@@ -1375,6 +1378,7 @@ tabsFiltroTipo.forEach((btn) => {
     poblarFiltroCategoria();
     renderTabla();
     renderCalendario();
+    renderCategorias();
   });
 });
 
@@ -1385,6 +1389,7 @@ tabsFiltroFecha.forEach((btn) => {
     periodoFiltroTabla = btn.dataset.filtroPeriodo;
     crearInputFiltroFecha(periodoFiltroTabla);
     renderTabla();
+    renderCategorias();
   });
 });
 
@@ -1433,6 +1438,7 @@ if (selectFiltroCategoria) {
     categoriaFiltroTabla = selectFiltroCategoria.value;
     renderTabla();
     renderCalendario();
+    renderCategorias();
   });
 }
 
@@ -1449,14 +1455,18 @@ const tabsVistaMov = document.querySelectorAll(".tab-vista-mov");
 const movsTablaContenedor = document.getElementById("movs-tabla-contenedor");
 const filaFiltroFecha = document.getElementById("fila-filtro-fecha");
 const vistaCalendarioMov = document.getElementById("vista-calendario-mov");
+const vistaCategoriasMov = document.getElementById("vista-categorias-mov");
 let vistaMovActiva = "lista";
 
 function actualizarVistaMovimientos() {
   const esCalendario = vistaMovActiva === "calendario";
-  if (movsTablaContenedor) movsTablaContenedor.hidden = esCalendario;
+  const esCategorias = vistaMovActiva === "categorias";
+  if (movsTablaContenedor) movsTablaContenedor.hidden = esCalendario || esCategorias;
   if (filaFiltroFecha) filaFiltroFecha.hidden = esCalendario;
   if (vistaCalendarioMov) vistaCalendarioMov.hidden = !esCalendario;
+  if (vistaCategoriasMov) vistaCategoriasMov.hidden = !esCategorias;
   if (esCalendario) renderCalendario();
+  if (esCategorias) renderCategorias();
 }
 
 tabsVistaMov.forEach((btn) => {
@@ -1594,6 +1604,202 @@ function renderCalendario() {
       <span class="calendario-resumen-monto ${claseTotal}">${totalMes >= 0 ? "+" : "-"}${formatoQ(Math.abs(totalMes))}</span>
     `;
   }
+}
+
+// ============================================================
+// Vista "Categorías" de Movimientos: resumen gráfico (dona +
+// barras) de todas las categorías del tipo/periodo activos, y un
+// detalle con los conceptos de una categoría al hacer clic en
+// ella (o al elegirla en el selector de categoría de arriba).
+// ============================================================
+
+function obtenerMovimientosPorTipoYPeriodo() {
+  let lista = movimientosCache;
+  if (tipoFiltroTabla !== "todos") {
+    lista = lista.filter((m) => m.tipo === tipoFiltroTabla);
+  }
+  if (periodoFiltroTabla !== "todo") {
+    const inputValor = document.getElementById("filtro-fecha-valor");
+    const valor = inputValor ? inputValor.value : "";
+    const rango = calcularRangoFechas(periodoFiltroTabla, valor);
+    if (rango) {
+      lista = lista.filter((m) => m.fecha >= rango.inicio && m.fecha <= rango.fin);
+    }
+  }
+  return lista;
+}
+
+function construirGruposCategoria(lista) {
+  const grupos = new Map();
+  lista.forEach((m) => {
+    const esTransferencia = m.tipo === "transferencia";
+    const clave = esTransferencia ? "transferencia" : (m.categoria || m.tipo);
+    if (!grupos.has(clave)) {
+      const tipoCat = m.tipo === "ingreso" ? "ingreso" : "gasto";
+      const color = esTransferencia ? "#4aa8ff" : colorParaCategoria(tipoCat, m.categoria || etiquetaTipo(m.tipo));
+      const catInfo = esTransferencia ? null : obtenerCategorias(tipoCat).find((c) => c.id === (m.categoria || m.tipo));
+      const icono = esTransferencia ? "\u21c6" : (catInfo ? catInfo.icono : "");
+      const nombre = esTransferencia ? "Transferencia" : (m.categoria || etiquetaTipo(m.tipo));
+      grupos.set(clave, { clave, nombre, icono, color, esTransferencia, total: 0, cantidad: 0 });
+    }
+    const g = grupos.get(clave);
+    g.cantidad += 1;
+    g.total += esTransferencia ? (Number(m.monto) || 0) : Math.abs(calcularNetoMovimiento(m));
+  });
+  return [...grupos.values()].sort((a, b) => b.total - a.total);
+}
+
+let gruposCategoriasActuales = [];
+
+function seleccionarCategoriaDesdeGrafica(grupo) {
+  if (!grupo || grupo.esTransferencia) return; // las transferencias no tienen categoría propia que filtrar
+  categoriaFiltroTabla = grupo.nombre;
+  if (selectFiltroCategoria) selectFiltroCategoria.value = categoriaFiltroTabla;
+  renderTabla();
+  renderCalendario();
+  renderCategorias();
+}
+
+function renderCategoriaGeneral() {
+  const lista = obtenerMovimientosPorTipoYPeriodo();
+  const grupos = construirGruposCategoria(lista);
+  gruposCategoriasActuales = grupos;
+
+  const vacio = document.getElementById("categorias-vacio");
+  const cajaDona = document.getElementById("categorias-dona-caja");
+  const cajaBarras = document.getElementById("categorias-barras-caja");
+  if (vacio) vacio.hidden = grupos.length > 0;
+  if (cajaDona) cajaDona.hidden = grupos.length === 0;
+  if (cajaBarras) cajaBarras.hidden = grupos.length === 0;
+  if (grupos.length === 0) {
+    if (chartMovCategoriasDona) { chartMovCategoriasDona.destroy(); chartMovCategoriasDona = null; }
+    if (chartMovCategoriasBarras) { chartMovCategoriasBarras.destroy(); chartMovCategoriasBarras = null; }
+    return;
+  }
+  if (typeof Chart === "undefined") return;
+
+  const labels = grupos.map((g) => `${g.icono} ${g.nombre}`.trim());
+  const datos = grupos.map((g) => g.total);
+  const colores = grupos.map((g) => g.color);
+
+  const onClickGrupo = (evt, elements) => {
+    if (!elements.length) return;
+    seleccionarCategoriaDesdeGrafica(gruposCategoriasActuales[elements[0].index]);
+  };
+
+  const canvasDona = document.getElementById("chart-mov-categorias-dona");
+  if (canvasDona) {
+    if (chartMovCategoriasDona) chartMovCategoriasDona.destroy();
+    chartMovCategoriasDona = new Chart(canvasDona, {
+      type: "doughnut",
+      data: { labels, datasets: [{ data: datos, backgroundColor: colores, borderWidth: 0 }] },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        onClick: onClickGrupo,
+        plugins: {
+          legend: { position: "bottom", labels: { color: "#cdd3f0", boxWidth: 12, font: { size: 11 } } },
+          tooltip: { callbacks: { label: (ctx) => ` ${ctx.label}: ${formatoQ(ctx.parsed)}` } },
+        },
+      },
+    });
+  }
+
+  const canvasBarras = document.getElementById("chart-mov-categorias-barras");
+  if (canvasBarras) {
+    if (chartMovCategoriasBarras) chartMovCategoriasBarras.destroy();
+    chartMovCategoriasBarras = new Chart(canvasBarras, {
+      type: "bar",
+      data: { labels, datasets: [{ data: datos, backgroundColor: colores, borderRadius: 4 }] },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        onClick: onClickGrupo,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: (ctx) => " " + formatoQ(ctx.parsed.x) } },
+        },
+        scales: {
+          x: { ticks: { color: "#9aa1c9", callback: (v) => "Q" + v }, grid: { color: "rgba(255,255,255,0.06)" } },
+          y: { ticks: { color: "#cdd3f0" }, grid: { display: false } },
+        },
+      },
+    });
+  }
+}
+
+function renderCategoriaDetalle() {
+  const nombre = categoriaFiltroTabla;
+  const lista = obtenerMovimientosFiltrados();
+  const ordenados = [...lista].sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
+
+  const catInfo =
+    obtenerCategorias("gasto").find((c) => c.id === nombre) ||
+    obtenerCategorias("ingreso").find((c) => c.id === nombre);
+  const icono = catInfo ? catInfo.icono : "";
+  const total = ordenados.reduce((acc, m) => acc + calcularNetoMovimiento(m), 0);
+
+  const elIcono = document.getElementById("categorias-detalle-icono");
+  const elNombre = document.getElementById("categorias-detalle-nombre");
+  const elTotal = document.getElementById("categorias-detalle-total");
+  if (elIcono) elIcono.textContent = icono;
+  if (elNombre) elNombre.textContent = nombre;
+  if (elTotal) {
+    const claseTotal = total > 0 ? "positivo" : total < 0 ? "negativo" : "neutro";
+    elTotal.className = "categorias-detalle-total " + claseTotal;
+    elTotal.textContent = (total >= 0 ? "+" : "-") + formatoQ(Math.abs(total));
+  }
+
+  const contenedorLista = document.getElementById("categorias-detalle-lista");
+  const vacio = document.getElementById("categorias-detalle-vacio");
+  if (!contenedorLista) return;
+  contenedorLista.innerHTML = "";
+  if (vacio) vacio.hidden = ordenados.length > 0;
+
+  ordenados.forEach((mov) => {
+    const fila = document.createElement("div");
+    fila.className = "categorias-detalle-item";
+    const cuenta = mov.tipo === "transferencia"
+      ? `${escaparHtml(nombreCuenta(mov.cuentaOrigenId))} &rarr; ${escaparHtml(nombreCuenta(mov.cuentaDestinoId))}`
+      : (mov.cuentaId ? escaparHtml(nombreCuenta(mov.cuentaId)) : "—");
+    const signo = (mov.tipo === "gasto" || mov.tipo === "prestamo") ? "-" : "+";
+    const claseMonto = mov.tipo === "ingreso" ? "positivo" : "negativo";
+    fila.innerHTML = `
+      <div class="categorias-detalle-item-info">
+        <span class="categorias-detalle-item-concepto">${escaparHtml(mov.concepto)}</span>
+        <span class="categorias-detalle-item-meta">${mov.fecha} &middot; ${cuenta}</span>
+      </div>
+      <span class="categorias-detalle-item-monto ${claseMonto}">${signo}${formatoQ(mov.monto)}</span>
+    `;
+    contenedorLista.appendChild(fila);
+  });
+}
+
+function renderCategorias() {
+  if (vistaMovActiva !== "categorias") return; // evita crear gráficas con el contenedor oculto
+  const contenedorGeneral = document.getElementById("categorias-general");
+  const contenedorDetalle = document.getElementById("categorias-detalle");
+  if (!contenedorGeneral || !contenedorDetalle) return;
+  const enDetalle = !!categoriaFiltroTabla;
+  contenedorGeneral.hidden = enDetalle;
+  contenedorDetalle.hidden = !enDetalle;
+  if (enDetalle) {
+    renderCategoriaDetalle();
+  } else {
+    renderCategoriaGeneral();
+  }
+}
+
+const btnCategoriasVolver = document.getElementById("btn-categorias-volver");
+if (btnCategoriasVolver) {
+  btnCategoriasVolver.addEventListener("click", () => {
+    categoriaFiltroTabla = "";
+    if (selectFiltroCategoria) selectFiltroCategoria.value = "";
+    renderTabla();
+    renderCalendario();
+    renderCategorias();
+  });
 }
 
 // ============================================================
@@ -1796,6 +2002,7 @@ function renderTodo() {
   renderProyeccion();
   renderGridCuentas();
   renderCalendario();
+  renderCategorias();
 }
 
 // ============================================================
@@ -1946,6 +2153,8 @@ const NOMBRES_DIA_SEMANA = ["domingo", "lunes", "martes", "miércoles", "jueves"
 let chartHistorial = null;
 let chartCategorias = null;
 let periodoGraficaCategorias = "mes"; // "mes" | "todo"
+let chartMovCategoriasDona = null;
+let chartMovCategoriasBarras = null;
 
 function agruparPorMes(movs) {
   const mapa = {};
