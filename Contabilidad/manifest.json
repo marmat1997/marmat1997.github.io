@@ -1,0 +1,19 @@
+{
+  "name": "Contabilidad Personal",
+  "short_name": "Contabilidad",
+  "description": "Control de ingresos, gastos, prestamos y cuentas de Marvin",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#191c32",
+  "theme_color": "#191c32",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
