@@ -2685,3 +2685,40 @@ if (btnCopiarResumen) {
       });
   });
 }
+
+// ============ PWA: instalacion y service worker ============
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch((err) => {
+      console.error("Error registrando service worker:", err);
+    });
+  });
+}
+
+let eventoInstalacionPWA = null;
+const btnInstalarApp = document.getElementById("btn-instalar-app");
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  eventoInstalacionPWA = e;
+  if (btnInstalarApp) btnInstalarApp.hidden = false;
+});
+
+if (btnInstalarApp) {
+  btnInstalarApp.addEventListener("click", async () => {
+    if (!eventoInstalacionPWA) return;
+    btnInstalarApp.hidden = true;
+    eventoInstalacionPWA.prompt();
+    try {
+      await eventoInstalacionPWA.userChoice;
+    } catch (err) {
+      console.error("Error en instalacion PWA:", err);
+    }
+    eventoInstalacionPWA = null;
+  });
+}
+
+window.addEventListener("appinstalled", () => {
+  if (btnInstalarApp) btnInstalarApp.hidden = true;
+  eventoInstalacionPWA = null;
+});
