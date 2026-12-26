@@ -187,6 +187,18 @@
 .btn-cerrar-sesion:hover{
     background: #1B1934;
 }
+.btn-instalar-app{
+    background: none;
+    border: 1px solid #f69229;
+    color: #f69229;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+}
+.btn-instalar-app:hover{
+    background: #1B1934;
+}
 
 /* ---------- Nav de vistas (Movimientos / Cuentas) ---------- */
 .vista-nav{
