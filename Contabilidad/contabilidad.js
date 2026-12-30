@@ -1541,6 +1541,8 @@ function renderCalendario() {
   const movsBase = obtenerMovimientosPorTipoYCategoria();
   const movsPorDia = new Map();
   let totalMes = 0;
+  let ingresosMes = 0;
+  let egresosMes = 0;
   movsBase.forEach((m) => {
     if (!m.fecha) return;
     const partes = m.fecha.split("-");
@@ -1549,7 +1551,10 @@ function renderCalendario() {
     if (a !== anio || me !== mes + 1) return;
     if (!movsPorDia.has(m.fecha)) movsPorDia.set(m.fecha, []);
     movsPorDia.get(m.fecha).push(m);
-    totalMes += calcularNetoMovimiento(m);
+    const netoMovMes = calcularNetoMovimiento(m);
+    if (netoMovMes > 0) ingresosMes += netoMovMes;
+    else if (netoMovMes < 0) egresosMes += -netoMovMes;
+    totalMes += netoMovMes;
   });
 
   const primerDiaSemana = new Date(anio, mes, 1).getDay(); // 0 = domingo
@@ -1631,10 +1636,20 @@ function renderCalendario() {
 
   const resumenMes = document.getElementById("calendario-resumen-mes");
   if (resumenMes) {
-    const claseTotal = totalMes > 0 ? "positivo" : totalMes < 0 ? "negativo" : "";
+    const claseTotal = totalMes > 0 ? "positivo" : totalMes < 0 ? "negativo" : "neutro";
     resumenMes.innerHTML = `
-      <span>Total del mes</span>
-      <span class="calendario-resumen-monto ${claseTotal}">${totalMes >= 0 ? "+" : "-"}${formatoQ(Math.abs(totalMes))}</span>
+      <div class="resumen-mini-item">
+        <span class="resumen-mini-label">Ingresos</span>
+        <span class="resumen-mini-monto positivo">+${formatoQ(ingresosMes)}</span>
+      </div>
+      <div class="resumen-mini-item">
+        <span class="resumen-mini-label">Egresos</span>
+        <span class="resumen-mini-monto negativo">-${formatoQ(egresosMes)}</span>
+      </div>
+      <div class="resumen-mini-item">
+        <span class="resumen-mini-label">Balance</span>
+        <span class="resumen-mini-monto ${claseTotal}">${totalMes >= 0 ? "+" : "-"}${formatoQ(Math.abs(totalMes))}</span>
+      </div>
     `;
   }
 }
@@ -1883,9 +1898,30 @@ function abrirPopupDia(fechaIso, movsDia) {
   const fechaObj = new Date(anio, mes - 1, dia);
   diaMovsTitulo.textContent = `${NOMBRES_DIA_SEMANA[fechaObj.getDay()]} ${dia} de ${NOMBRES_MES[mes - 1].toLowerCase()}, ${anio}`;
 
-  const neto = movsDia.reduce((acc, m) => acc + calcularNetoMovimiento(m), 0);
-  diaMovsNeto.textContent = `Neto del día: ${neto >= 0 ? "+" : "-"}${formatoQ(Math.abs(neto))}`;
-  diaMovsNeto.className = "dia-movs-neto " + (neto > 0 ? "positivo" : neto < 0 ? "negativo" : "");
+  let ingresosDia = 0;
+  let egresosDia = 0;
+  movsDia.forEach((m) => {
+    const netoMovDia = calcularNetoMovimiento(m);
+    if (netoMovDia > 0) ingresosDia += netoMovDia;
+    else if (netoMovDia < 0) egresosDia += -netoMovDia;
+  });
+  const neto = ingresosDia - egresosDia;
+  const claseNeto = neto > 0 ? "positivo" : neto < 0 ? "negativo" : "neutro";
+  diaMovsNeto.innerHTML = `
+    <div class="resumen-mini-item">
+      <span class="resumen-mini-label">Ingresos</span>
+      <span class="resumen-mini-monto positivo">+${formatoQ(ingresosDia)}</span>
+    </div>
+    <div class="resumen-mini-item">
+      <span class="resumen-mini-label">Egresos</span>
+      <span class="resumen-mini-monto negativo">-${formatoQ(egresosDia)}</span>
+    </div>
+    <div class="resumen-mini-item">
+      <span class="resumen-mini-label">Balance</span>
+      <span class="resumen-mini-monto ${claseNeto}">${neto >= 0 ? "+" : "-"}${formatoQ(Math.abs(neto))}</span>
+    </div>
+  `;
+  diaMovsNeto.className = "dia-movs-neto resumen-mini";
 
   diaMovsLista.innerHTML = "";
   [...movsDia]
